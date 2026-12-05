@@ -1,46 +1,113 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Country Clash</title><style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#1b3764,#080d19 65%);color:#f4f7ff;font:14px system-ui;min-height:100vh}.app{max-width:1400px;margin:auto;padding:20px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.logo{display:flex;gap:12px;align-items:center}.mark{background:linear-gradient(135deg,#ff4058,#783cff,#238cff);padding:14px;border-radius:15px;font-weight:1000;font-size:20px}.logo h1{margin:0;letter-spacing:2px}.logo small{color:#91a4c9;letter-spacing:3px}.layout{display:grid;grid-template-columns:190px 1fr;gap:16px}.panel,.side{background:#111b30e8;border:1px solid #ffffff20;border-radius:20px;padding:17px;box-shadow:0 15px 45px #0005}.side{display:flex;flex-direction:column;gap:8px}.side button,.btn{background:#1b2b49;color:white;border:1px solid #ffffff20;border-radius:12px;padding:12px;cursor:pointer;font-weight:800}.side button.active{background:linear-gradient(90deg,#304b7a,#192b4b);border-left:3px solid #ffd36b}.side p{margin-top:auto;color:#91a4c9;font-size:11px;line-height:1.5}.main{min-width:0}.hero{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.hero h2{font-size:30px;margin:6px 0}.gold{color:#ffd36b;font-size:10px;letter-spacing:3px}.content{display:grid;grid-template-columns:1.3fr .7fr;gap:15px}.stage canvas,.fight canvas{width:100%;height:auto;display:block;border-radius:14px;border:1px solid #ffffff22}.stagehead{display:flex;justify-content:space-between;margin-bottom:12px;font-weight:800}.live{color:#63e9a3;font-size:11px}.actions{display:flex;gap:8px;margin-top:12px}.primary{background:linear-gradient(100deg,#ff4058,#a23dff)}.blue{background:linear-gradient(100deg,#167ce8,#514bff)}.right{display:flex;flex-direction:column;gap:12px}.right h3{margin:0 0 12px;font-size:13px}.fighter{display:flex;align-items:center;gap:12px;background:#0c1529;padding:12px;border-radius:13px;margin:8px 0}.flag{font-size:30px}.fighter small{display:block;color:#94a6c8}.vs{text-align:center;color:#ffd36b;font-weight:1000}.bar{height:7px;background:#293752;border-radius:8px;margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff4356,#ffc15b)}.bar.bluebar i{background:linear-gradient(90deg,#328cff,#69e8ff)}.view{display:none}.view.active{display:block}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.pick{padding:18px;background:#0c1529;border:1px solid #ffffff22;border-radius:15px;text-align:center;cursor:pointer}.pick.sel{border-color:#ffd36b}.pick strong{display:block;margin-top:8px}.pick small{color:#94a6c8}.big{font-size:42px}.row{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid #ffffff18}.shopitem{display:flex;align-items:center;gap:14px;background:#0c1529;padding:14px;border-radius:14px;margin:10px 0}.shopitem span{font-size:30px}.shopitem div{flex:1}.shopitem small{display:block;color:#94a6c8}.fightlayout{display:grid;grid-template-columns:1fr 220px;gap:14px}.controls{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}.attack{padding:16px 8px;border:0;border-radius:13px;color:white;font-weight:900;background:linear-gradient(145deg,#a52a42,#ff4b5d);cursor:pointer}.attack:nth-child(2){background:linear-gradient(145deg,#174c9b,#358fff)}.attack:nth-child(3){background:linear-gradient(145deg,#76501a,#d69a35)}.attack:nth-child(4){background:linear-gradient(145deg,#6124a3,#b14cff)}.sub{color:#94a6c8}.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center}.modal.show{display:grid}.dialog{background:#14213a;padding:25px;border-radius:20px;text-align:center;width:min(400px,90%)}@media(max-width:850px){.content{grid-template-columns:1fr}.right{display:grid;grid-template-columns:1fr 1fr}}@media(max-width:600px){.app{padding:10px}.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:repeat(4,1fr);padding:8px}.side p{display:none}.side button{font-size:11px;padding:9px 3px}.hero h2{font-size:23px}.content{grid-template-columns:1fr}.right{grid-template-columns:1fr 1fr}.fightlayout{grid-template-columns:1fr}}
+
+.arena-wrap{position:relative;width:100%;overflow:hidden;border-radius:14px;isolation:isolate}
+.arena-wrap canvas{position:relative;z-index:0}
+.fighter-sprite{position:absolute;z-index:2;width:14%;aspect-ratio:1/1;bottom:17%;background-repeat:no-repeat;background-size:500% 100%;image-rendering:auto;pointer-events:none;transform:translateX(-50%);transform-origin:50% 85%;filter:drop-shadow(0 5px 3px #06101c88);will-change:transform,background-position}
+.indonesia-sprite{left:31.25%;background-image:url('assets/characters/indonesia/indonesia_fighter_sheet.png')}
+.malaysia-sprite{left:67.7%;background-image:url('assets/characters/malaysia/malaysia_fighter_sheet.png')}
+.fighter-sprite.frame-0{background-position:0% 0}
+.fighter-sprite.frame-1{background-position:25% 0}
+.fighter-sprite.frame-2{background-position:50% 0}
+.fighter-sprite.frame-3{background-position:75% 0}
+.fighter-sprite.frame-4{background-position:100% 0}
+.fighter-sprite.moving-right{animation:runForward .34s ease-in-out forwards}
+.fighter-sprite.moving-left{animation:runBack .34s ease-in-out forwards}
+.fighter-sprite.recoil{animation:recoil .38s ease-out}
+.fighter-sprite.guard{filter:drop-shadow(0 0 12px #5ccaff)}
+.fighter-sprite.ultimate{animation:ultimatePulse .55s ease-in-out 2}
+@keyframes runForward{0%{transform:translateX(-50%)}55%{transform:translateX(calc(-50% + 22px))}100%{transform:translateX(calc(-50% + 25px))}}
+@keyframes runBack{0%{transform:translateX(-50%)}55%{transform:translateX(calc(-50% - 22px))}100%{transform:translateX(calc(-50% - 25px))}}
+@keyframes recoil{0%{transform:translateX(-50%) rotate(0)}35%{transform:translateX(calc(-50% + 10px)) rotate(9deg)}100%{transform:translateX(-50%) rotate(0)}}
+@keyframes ultimatePulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.16)}}
+.action-fx{position:absolute;z-index:3;left:49%;top:43%;width:19%;aspect-ratio:1;pointer-events:none;opacity:0;background-repeat:no-repeat;background-size:600% 100%}
+.action-fx.play-slash{opacity:1;background-image:url('assets/effects/effect_slash_sheet.png');animation:fxFrames .42s steps(6) forwards}
+.action-fx.play-energy{opacity:1;background-image:url('assets/effects/effect_energy_sheet.png');animation:fxFrames .52s steps(6) forwards}
+.action-fx.play-impact{opacity:1;background-image:url('assets/effects/effect_impact_sheet.png');animation:fxFrames .48s steps(6) forwards}
+@keyframes fxFrames{from{background-position:0% 0}to{background-position:100% 0}}
+@media(max-width:600px){.fighter-sprite{width:15.5%;bottom:17.5%}.action-fx{width:22%;top:41%}}
 </style></head><body><div class="app"><header class="top"><div class="logo"><div class="mark">CC</div><div><h1>COUNTRY CLASH</h1><small>RISE • FIGHT • DOMINATE</small></div></div><span class="sub">2.5D BATTLE · DEMO 0.1</span></header><div class="layout"><nav class="side"><button class="active" data-page="home">⌂ Beranda</button><button data-page="chars">♟ Karakter</button><button data-page="shop">✦ Shop</button><button data-page="settings">⚙ Pengaturan</button><p>⚡ BATTLE TIP<br>Gabungkan attack dan special untuk mengisi energi ultimate.</p></nav><main class="main">
-<section id="home" class="view active"><div class="panel hero"><div><div class="gold">THE ULTIMATE COUNTRY SHOWDOWN</div><h2>Siap memasuki arena?</h2><span class="sub">Pilih jagoanmu. Buktikan siapa yang paling kuat!</span></div><b class="gold">SEASON 01</b></div><div class="content"><div class="panel stage"><div class="stagehead">ARENA PREVIEW <span class="live">● LIVE PREVIEW</span></div><canvas id="preview" width="960" height="540"></canvas><div class="actions"><button class="btn" onclick="page('chars')">PILIH KARAKTER</button><button class="btn primary" onclick="start()">▶ MULAI BATTLE</button></div></div><div class="right"><div class="panel"><h3>FIGHTER MATCHUP</h3><div class="fighter"><span class="flag">🇮🇩</span><div><b>GARUDA STRIKER</b><small>Indonesia · Fighter</small></div></div><div class="vs">— VS —</div><div class="fighter"><span class="flag">🇲🇾</span><div><b>HARIMAU BIRU</b><small>Malaysia · Rival</small></div></div></div><div class="panel"><h3>ARENA STATUS</h3>Power Indonesia 85%<div class="bar"><i style="width:85%"></i></div>Power Malaysia 78%<div class="bar bluebar"><i style="width:78%"></i></div><small class="sub">Karakter 2D dipadukan dengan arena perspektif 3D.</small></div></div></div></section>
+<section id="home" class="view active"><div class="panel hero"><div><div class="gold">THE ULTIMATE COUNTRY SHOWDOWN</div><h2>Siap memasuki arena?</h2><span class="sub">Pilih jagoanmu. Buktikan siapa yang paling kuat!</span></div><b class="gold">SEASON 01</b></div><div class="content"><div class="panel stage"><div class="stagehead">ARENA PREVIEW <span class="live">● LIVE PREVIEW</span></div><div class="arena-wrap preview-wrap"><canvas id="preview" width="960" height="540"></canvas><div class="fighter-sprite indonesia-sprite" id="previewPlayer" aria-label="Karakter Indonesia"></div><div class="fighter-sprite malaysia-sprite" id="previewEnemy" aria-label="Karakter Malaysia"></div></div><div class="actions"><button class="btn" onclick="page('chars')">PILIH KARAKTER</button><button class="btn primary" onclick="start()">▶ MULAI BATTLE</button></div></div><div class="right"><div class="panel"><h3>FIGHTER MATCHUP</h3><div class="fighter"><span class="flag">🇮🇩</span><div><b>GARUDA STRIKER</b><small>Indonesia · Fighter</small></div></div><div class="vs">— VS —</div><div class="fighter"><span class="flag">🇲🇾</span><div><b>HARIMAU BIRU</b><small>Malaysia · Rival</small></div></div></div><div class="panel"><h3>ARENA STATUS</h3>Power Indonesia 85%<div class="bar"><i style="width:85%"></i></div>Power Malaysia 78%<div class="bar bluebar"><i style="width:78%"></i></div><small class="sub">Karakter 2D dipadukan dengan arena perspektif 3D.</small></div></div></div></section>
 <section id="chars" class="view panel"><h2>Pilih Karakter</h2><p class="sub">Pilih petarung utama.</p><div class="cards"><div class="pick sel" data-char="indo"><div class="big">🇮🇩</div><strong>GARUDA STRIKER</strong><small>Indonesia · Seimbang</small></div><div class="pick" data-char="malay"><div class="big">🇲🇾</div><strong>HARIMAU BIRU</strong><small>Malaysia · Cepat</small></div><div class="pick" data-char="shadow"><div class="big">🌑</div><strong>SHADOW WARRIOR</strong><small>Misterius · Demo</small></div></div><p><button class="btn primary" onclick="start()">LANJUT KE BATTLE →</button></p></section>
 <section id="shop" class="view panel"><h2>Battle Shop</h2><p class="sub">Item kosmetik demo, belum memakai transaksi sungguhan.</p><div class="shopitem"><span>🔥</span><div><b>Flame Aura</b><small>Efek energi merah</small></div><button class="btn">1.200 ◈</button></div><div class="shopitem"><span>⚡</span><div><b>Thunder Trail</b><small>Jejak serangan listrik</small></div><button class="btn">900 ◈</button></div><div class="shopitem"><span>👑</span><div><b>Champion Frame</b><small>Bingkai profil juara</small></div><button class="btn">1.500 ◈</button></div></section>
 <section id="settings" class="view panel"><h2>Pengaturan</h2><p class="sub">Atur pengalaman bermain.</p><div class="row">Efek suara <input type="checkbox" checked></div><div class="row">Musik latar <input type="checkbox" checked></div><div class="row">Screen shake <input type="checkbox" checked></div><div class="row">Kualitas grafis <select><option>High</option><option>Medium</option><option>Low</option></select></div><div class="row">Bahasa <select><option>Indonesia</option><option>English</option></select></div></section>
-<section id="fight" class="view"><div class="fightlayout"><div class="panel fight"><div class="stagehead">⚔ BATTLE ARENA <span class="live">FIGHT!</span></div><canvas id="battle" width="960" height="540"></canvas><div class="controls"><button class="attack" onclick="hit('normal')">👊 ATTACK</button><button class="attack" onclick="hit('special')">⚡ SPECIAL</button><button class="attack" onclick="defend()">🛡 DEFENSE</button><button class="attack" onclick="hit('ultimate')">✦ ULTIMATE</button></div></div><div class="panel"><h3>STATUS PERTARUNGAN</h3>HP Kamu <b id="h1">100%</b><div class="bar"><i id="b1" style="width:100%"></i></div>HP Lawan <b id="h2">100%</b><div class="bar bluebar"><i id="b2" style="width:100%"></i></div>Energi <b id="en">0%</b><div class="bar"><i id="be" style="width:0%;background:#a64cff"></i></div><p id="msg" class="sub">Pertarungan dimulai!</p><button class="btn" onclick="page('home')">← MENU UTAMA</button><p><button class="btn primary" onclick="start()">↻ ULANGI BATTLE</button></p></div></div></section>
+<section id="fight" class="view"><div class="fightlayout"><div class="panel fight"><div class="stagehead">⚔ BATTLE ARENA <span class="live">FIGHT!</span></div><div class="arena-wrap battle-wrap"><canvas id="battle" width="960" height="540"></canvas><div class="fighter-sprite indonesia-sprite" id="battlePlayer" aria-label="Karakter Indonesia"></div><div class="fighter-sprite malaysia-sprite" id="battleEnemy" aria-label="Karakter Malaysia"></div><div class="action-fx" id="battleFx"></div></div><div class="controls"><button class="attack" onclick="hit('normal')">👊 ATTACK</button><button class="attack" onclick="hit('special')">⚡ SPECIAL</button><button class="attack" onclick="defend()">🛡 DEFENSE</button><button class="attack" onclick="hit('ultimate')">✦ ULTIMATE</button></div></div><div class="panel"><h3>STATUS PERTARUNGAN</h3>HP Kamu <b id="h1">100%</b><div class="bar"><i id="b1" style="width:100%"></i></div>HP Lawan <b id="h2">100%</b><div class="bar bluebar"><i id="b2" style="width:100%"></i></div>Energi <b id="en">0%</b><div class="bar"><i id="be" style="width:0%;background:#a64cff"></i></div><p id="msg" class="sub">Pertarungan dimulai!</p><button class="btn" onclick="page('home')">← MENU UTAMA</button><p><button class="btn primary" onclick="start()">↻ ULANGI BATTLE</button></p></div></div></section>
 </main></div></div><div id="modal" class="modal"><div class="dialog"><div style="font-size:44px">🏆</div><h2 id="result">KEMENANGAN!</h2><p id="resultmsg" class="sub"></p><button class="btn primary" onclick="start()">MAIN LAGI</button><button class="btn" onclick="closeResult()">MENU UTAMA</button></div></div>
 <script>
-const $=s=>document.querySelector(s);let hp1=100,hp2=100,en=0,guard=false,fx=[],shake=0,flash=0,active=false,selected='indo',tick=0,playerAnim='idle',enemyAnim='idle',playerAnimUntil=0,enemyAnimUntil=0;
-const fighterSprites={indo:new Image(),malay:new Image()};
-fighterSprites.indo.src='assets/characters/indonesia/indonesia_fighter_sheet.png';
-fighterSprites.malay.src='assets/characters/malaysia/malaysia_fighter_sheet.png';
+const $=s=>document.querySelector(s);let hp1=100,hp2=100,en=0,guard=false,fx=[],shake=0,flash=0,active=false,selected='indo',tick=0;
 function page(id){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('#'+id).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));}
 document.querySelectorAll('[data-page]').forEach(x=>x.onclick=()=>page(x.dataset.page));
 document.querySelectorAll('[data-char]').forEach(x=>x.onclick=()=>{document.querySelectorAll('[data-char]').forEach(y=>y.classList.remove('sel'));x.classList.add('sel');selected=x.dataset.char;});
-function start(){hp1=hp2=100;en=0;guard=false;fx=[];playerAnim=enemyAnim='idle';playerAnimUntil=enemyAnimUntil=0;active=true;$('#modal').classList.remove('show');stats();page('fight');$('#msg').textContent='Pertarungan dimulai!';}
+function start(){hp1=hp2=100;en=0;guard=false;fx=[];active=true;$('#modal').classList.remove('show');stats();page('fight');$('#msg').textContent='Pertarungan dimulai!';}
 function stats(){$('#h1').textContent=hp1+'%';$('#h2').textContent=hp2+'%';$('#b1').style.width=hp1+'%';$('#b2').style.width=hp2+'%';$('#en').textContent=en+'%';$('#be').style.width=en+'%';}
-function effect(x,y,c='gold',txt=false){fx.push({x,y,c,txt,t:0});}
-function hit(k){if(!active||hp2<=0)return;playerAnim=k==='special'?'special':k==='ultimate'?'special':'attack';playerAnimUntil=tick+520;let d=k==='ultimate'?35:k==='special'?20:10;if(k==='ultimate'&&en<100){$('#msg').textContent='Energi ultimate belum penuh!';return;}en=k==='ultimate'?0:Math.min(100,en+(k==='special'?18:10));hp2=Math.max(0,hp2-d);effect(650,300,k==='special'||k==='ultimate'?'blue':'red');effect(650,300,'gold',true);shake=8;$('#msg').textContent=(k==='ultimate'?'ULTIMATE HIT! ':k==='special'?'SPECIAL HIT! ':'Serangan kena! ')+d+' damage';stats();if(!hp2){finish(true);return;}enemy();}
-function enemy(){enemyAnim='attack';enemyAnimUntil=tick+450;setTimeout(()=>{if(!active||!hp1)return;if(guard){guard=false;effect(300,300,'blue');$('#msg').textContent='Defense berhasil menahan serangan!';}else{let d=8+Math.floor(Math.random()*8);hp1=Math.max(0,hp1-d);effect(300,300,'red');flash=.3;shake=6;$('#msg').textContent='Kamu terkena hit! -'+d+' HP';}stats();if(!hp1)finish(false);},750);}
-function defend(){if(!active)return;playerAnim='defend';playerAnimUntil=tick+420;guard=true;$('#msg').textContent='Bersiap menahan serangan lawan...';enemy();}
+function effect(){}
+function hit(k){if(!active||hp2<=0)return;let d=k==='ultimate'?35:k==='special'?20:10;if(k==='ultimate'&&en<100){$('#msg').textContent='Energi ultimate belum penuh!';return;}spriteAction(k==='ultimate'?'ultimate':k==='special'?'special':'normal');en=k==='ultimate'?0:Math.min(100,en+(k==='special'?18:10));hp2=Math.max(0,hp2-d);effect(650,300,k==='special'||k==='ultimate'?'blue':'red');effect(650,300,'gold',true);shake=8;$('#msg').textContent=(k==='ultimate'?'ULTIMATE HIT! ':k==='special'?'SPECIAL HIT! ':'Serangan kena! ')+d+' damage';stats();if(!hp2){finish(true);return;}enemy();}
+function enemy(){setTimeout(()=>{if(!active||!hp1)return;enemySpriteAction();if(guard){guard=false;effect(300,300,'blue');$('#msg').textContent='Defense berhasil menahan serangan!';}else{let d=8+Math.floor(Math.random()*8);hp1=Math.max(0,hp1-d);effect(300,300,'red');flash=.3;shake=6;$('#msg').textContent='Kamu terkena hit! -'+d+' HP';}stats();if(!hp1)finish(false);},750);}
+function defend(){if(!active)return;spriteAction('defense');guard=true;$('#msg').textContent='Bersiap menahan serangan lawan...';enemy();}
 function finish(win){active=false;$('#result').textContent=win?'KEMENANGAN!':'KALAH RONDE INI';$('#resultmsg').textContent=win?'Kamu berhasil mengalahkan rival!':'Coba lagi dan atur strategi seranganmu.';$('#modal').classList.add('show');}
 function closeResult(){$('#modal').classList.remove('show');page('home');}
-function char(c,x,y,s,team,pose,t){
- const img=fighterSprites[team];
- if(!img || !img.complete || !img.naturalWidth){c.fillStyle='#ffffff';c.font='16px system-ui';c.fillText('Loading...',x-35,y);return;}
- let frame=0;
- if(pose==='attack') frame=2;
- else if(pose==='special') frame=3;
- else if(pose==='hit'||pose==='defend') frame=4;
- else frame=(Math.floor(t/420)%2===0)?0:1;
- const cell=256, scale=0.66*s, w=cell*scale, h=cell*scale;
- c.save();c.translate(x,y);c.fillStyle='#0006';c.beginPath();c.ellipse(0,3,42*s,10*s,0,0,Math.PI*2);c.fill();
- if(team==='malay'){c.scale(-1,1);}
- c.imageSmoothingEnabled=true;
- c.drawImage(img,frame*cell,0,cell,cell,-w/2,-h+8*s,w,h);
- c.restore();
+
+const spriteNodes = {
+  previewPlayer: document.getElementById('previewPlayer'),
+  previewEnemy: document.getElementById('previewEnemy'),
+  battlePlayer: document.getElementById('battlePlayer'),
+  battleEnemy: document.getElementById('battleEnemy')
+};
+const spriteFrames = {idle:0, defense:2, attack:4, special:3, ultimate:3, run:4};
+function spriteSet(node, action='idle') {
+  if (!node) return;
+  node.classList.remove('frame-0','frame-1','frame-2','frame-3','frame-4','guard','ultimate');
+  node.classList.add('frame-' + (spriteFrames[action] ?? 0));
+  if (action === 'defense') node.classList.add('guard');
+  if (action === 'ultimate') node.classList.add('ultimate');
+}
+function spriteMove(node, direction='right') {
+  if (!node) return;
+  node.classList.remove('moving-right','moving-left');
+  void node.offsetWidth;
+  node.classList.add(direction === 'left' ? 'moving-left' : 'moving-right');
+}
+function spriteRecoil(node) {
+  if (!node) return;
+  node.classList.remove('recoil');
+  void node.offsetWidth;
+  node.classList.add('recoil');
+}
+function spriteAction(kind) {
+  const player = spriteNodes.battlePlayer, enemy = spriteNodes.battleEnemy;
+  const frame = kind === 'normal' ? 'attack' : kind;
+  spriteSet(player, 'run');
+  spriteMove(player, 'right');
+  if (kind === 'defense') {
+    spriteSet(player, 'defense');
+    setTimeout(() => spriteSet(player, 'idle'), 650);
+    return;
+  }
+  setTimeout(() => spriteSet(player, frame), 280);
+  setTimeout(() => { spriteSet(player, 'idle'); player?.classList.remove('moving-right'); }, kind === 'ultimate' ? 1050 : 760);
+  setTimeout(() => { spriteRecoil(enemy); spriteSet(enemy, 'defense'); }, 330);
+  setTimeout(() => spriteSet(enemy, 'idle'), 760);
+  const fx = document.getElementById('battleFx');
+  if (fx) {
+    fx.classList.remove('play-slash','play-energy','play-impact');
+    void fx.offsetWidth;
+    fx.classList.add(kind === 'normal' ? 'play-slash' : kind === 'special' ? 'play-energy' : 'play-impact');
+    setTimeout(() => fx.classList.remove('play-slash','play-energy','play-impact'), 650);
+  }
+}
+function enemySpriteAction() {
+  const enemy = spriteNodes.battleEnemy;
+  spriteSet(enemy, 'run');
+  spriteMove(enemy, 'left');
+  setTimeout(() => spriteSet(enemy, 'attack'), 280);
+  setTimeout(() => { spriteSet(enemy, 'idle'); enemy?.classList.remove('moving-left'); }, 760);
+  setTimeout(() => { spriteRecoil(spriteNodes.battlePlayer); spriteSet(spriteNodes.battlePlayer, 'defense'); }, 400);
+  setTimeout(() => spriteSet(spriteNodes.battlePlayer, 'idle'), 800);
 }
 function arena(c,t,isBattle){let w=960,h=540;c.clearRect(0,0,w,h);let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#23558b');g.addColorStop(.55,'#78b9e6');g.addColorStop(1,'#1b2942');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#d8edff';for(let i=0;i<7;i++){let x=i*155+25;c.beginPath();c.arc(x,120+i%2*22,27,0,7);c.arc(x+26,125+i%2*22,22,0,7);c.fill();}for(let i=0;i<15;i++){let x=i*68,b=65+(i*37%100);c.fillStyle=i%2?'#356b9f':'#477fb0';c.fillRect(x,270-b,47,b);c.fillStyle='#a9d9ff';for(let j=0;j<3;j++)c.fillRect(x+8+j*12,280-b,5,b-15);}c.fillStyle='#1e563f';c.fillRect(0,270,w,45);for(let i=0;i<22;i++){c.fillStyle=i%2?'#347b4d':'#236441';c.beginPath();c.arc(i*48,275+i%3*7,27,0,7);c.fill();}c.fillStyle='#586b86';c.beginPath();c.moveTo(0,325);c.lineTo(w,325);c.lineTo(w,h);c.lineTo(0,h);c.fill();c.strokeStyle='#8ea2bd';c.lineWidth=3;for(let i=0;i<9;i++){let y=335+i*i*2.7;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}for(let i=0;i<13;i++){let x=i*w/12;c.beginPath();c.moveTo(w/2+(x-w/2)*.25,325);c.lineTo(x,h);c.stroke();}c.fillStyle='#18253b';c.fillRect(0,310,w,15);c.fillStyle='#a9c4df';c.fillRect(0,310,w,4);
-c.save();if(shake>0)c.translate((Math.random()-.5)*shake,0);char(c,300,390,1.05,'indo',isBattle&&tick<playerAnimUntil?playerAnim:'idle',t);char(c,650,390,1.05,'malay',isBattle&&tick<enemyAnimUntil?(flash>0?'hit':enemyAnim):'idle',t);c.restore();
+
 if(isBattle){c.fillStyle='#111a30dd';c.fillRect(15,15,275,55);c.fillRect(670,15,275,55);c.fillStyle='#fff';c.font='bold 21px Arial';c.fillText('INDONESIA',28,39);c.fillText('MALAYSIA',690,39);c.fillStyle='#ff5368';c.fillRect(28,50,245*hp1/100,8);c.fillStyle='#429aff';c.fillRect(690,50,230*hp2/100,8);}else{c.fillStyle='white';c.font='bold 30px Arial';c.textAlign='center';c.fillText('INDONESIA  VS  MALAYSIA',480,65);c.font='14px Arial';c.fillText('2.5D SHOWDOWN ARENA',480,90);c.textAlign='left';}
-fx.forEach(f=>{let a=Math.max(0,1-f.t/32);c.globalAlpha=a;c.fillStyle=f.c==='red'?'#ff4355':f.c==='blue'?'#49a5ff':'#ffe16c';if(f.txt){c.font='bold 36px Arial';c.strokeStyle='#17172a';c.lineWidth=5;c.strokeText('HIT!',f.x-40,f.y-25);c.fillText('HIT!',f.x-40,f.y-25);}else{c.beginPath();for(let i=0;i<16;i++){let r=(i%2?18:42)+f.t*2,a0=i*Math.PI/8,xx=f.x+Math.cos(a0)*r,yy=f.y+Math.sin(a0)*r;i?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.closePath();c.fill();}c.globalAlpha=1;f.t++;});fx=fx.filter(f=>f.t<32);if(flash>0){c.fillStyle='rgba(255,255,255,'+flash+')';c.fillRect(0,0,w,h);flash-=.035;}if(shake>0)shake*=.82;}
+if(flash>0){c.fillStyle='rgba(255,255,255,'+flash+')';c.fillRect(0,0,w,h);flash-=.035;}if(shake>0)shake*=.82;}
+Object.values(spriteNodes).forEach(n=>spriteSet(n,'idle'));
 let p=$('#preview').getContext('2d'),b=$('#battle').getContext('2d');function loop(){tick+=16;arena(p,tick,false);if($('#fight').classList.contains('active'))arena(b,tick,true);requestAnimationFrame(loop)}loop();
 </script></body></html>
