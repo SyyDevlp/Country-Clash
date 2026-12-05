@@ -1,6 +1,5 @@
-
 {
   "appId": "com.syydevlp.countryclash",
   "appName": "COUNTRY CLASH",
-  "webDir": "."
+  "webDir": "www"
 }
