@@ -1,0 +1,17 @@
+
+{
+  "name": "country-clash",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Country Clash Android Game",
+  "scripts": {
+    "build": "echo Preparing Country Clash"
+  },
+  "dependencies": {
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/android": "^8.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.0.0"
+  }
+}
