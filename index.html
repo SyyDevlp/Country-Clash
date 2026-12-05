@@ -8,40 +8,38 @@
 <section id="fight" class="view"><div class="fightlayout"><div class="panel fight"><div class="stagehead">⚔ BATTLE ARENA <span class="live">FIGHT!</span></div><canvas id="battle" width="960" height="540"></canvas><div class="controls"><button class="attack" onclick="hit('normal')">👊 ATTACK</button><button class="attack" onclick="hit('special')">⚡ SPECIAL</button><button class="attack" onclick="defend()">🛡 DEFENSE</button><button class="attack" onclick="hit('ultimate')">✦ ULTIMATE</button></div></div><div class="panel"><h3>STATUS PERTARUNGAN</h3>HP Kamu <b id="h1">100%</b><div class="bar"><i id="b1" style="width:100%"></i></div>HP Lawan <b id="h2">100%</b><div class="bar bluebar"><i id="b2" style="width:100%"></i></div>Energi <b id="en">0%</b><div class="bar"><i id="be" style="width:0%;background:#a64cff"></i></div><p id="msg" class="sub">Pertarungan dimulai!</p><button class="btn" onclick="page('home')">← MENU UTAMA</button><p><button class="btn primary" onclick="start()">↻ ULANGI BATTLE</button></p></div></div></section>
 </main></div></div><div id="modal" class="modal"><div class="dialog"><div style="font-size:44px">🏆</div><h2 id="result">KEMENANGAN!</h2><p id="resultmsg" class="sub"></p><button class="btn primary" onclick="start()">MAIN LAGI</button><button class="btn" onclick="closeResult()">MENU UTAMA</button></div></div>
 <script>
-const $=s=>document.querySelector(s);let hp1=100,hp2=100,en=0,guard=false,fx=[],shake=0,flash=0,active=false,selected='indo',tick=0;
+const $=s=>document.querySelector(s);let hp1=100,hp2=100,en=0,guard=false,fx=[],shake=0,flash=0,active=false,selected='indo',tick=0,playerAnim='idle',enemyAnim='idle',playerAnimUntil=0,enemyAnimUntil=0;
+const fighterSprites={indo:new Image(),malay:new Image()};
+fighterSprites.indo.src='assets/characters/indonesia/indonesia_fighter_sheet.png';
+fighterSprites.malay.src='assets/characters/malaysia/malaysia_fighter_sheet.png';
 function page(id){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));$('#'+id).classList.add('active');document.querySelectorAll('[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===id));}
 document.querySelectorAll('[data-page]').forEach(x=>x.onclick=()=>page(x.dataset.page));
 document.querySelectorAll('[data-char]').forEach(x=>x.onclick=()=>{document.querySelectorAll('[data-char]').forEach(y=>y.classList.remove('sel'));x.classList.add('sel');selected=x.dataset.char;});
-function start(){hp1=hp2=100;en=0;guard=false;fx=[];active=true;$('#modal').classList.remove('show');stats();page('fight');$('#msg').textContent='Pertarungan dimulai!';}
+function start(){hp1=hp2=100;en=0;guard=false;fx=[];playerAnim=enemyAnim='idle';playerAnimUntil=enemyAnimUntil=0;active=true;$('#modal').classList.remove('show');stats();page('fight');$('#msg').textContent='Pertarungan dimulai!';}
 function stats(){$('#h1').textContent=hp1+'%';$('#h2').textContent=hp2+'%';$('#b1').style.width=hp1+'%';$('#b2').style.width=hp2+'%';$('#en').textContent=en+'%';$('#be').style.width=en+'%';}
 function effect(x,y,c='gold',txt=false){fx.push({x,y,c,txt,t:0});}
-function hit(k){if(!active||hp2<=0)return;let d=k==='ultimate'?35:k==='special'?20:10;if(k==='ultimate'&&en<100){$('#msg').textContent='Energi ultimate belum penuh!';return;}en=k==='ultimate'?0:Math.min(100,en+(k==='special'?18:10));hp2=Math.max(0,hp2-d);effect(650,300,k==='special'||k==='ultimate'?'blue':'red');effect(650,300,'gold',true);shake=8;$('#msg').textContent=(k==='ultimate'?'ULTIMATE HIT! ':k==='special'?'SPECIAL HIT! ':'Serangan kena! ')+d+' damage';stats();if(!hp2){finish(true);return;}enemy();}
-function enemy(){setTimeout(()=>{if(!active||!hp1)return;if(guard){guard=false;effect(300,300,'blue');$('#msg').textContent='Defense berhasil menahan serangan!';}else{let d=8+Math.floor(Math.random()*8);hp1=Math.max(0,hp1-d);effect(300,300,'red');flash=.3;shake=6;$('#msg').textContent='Kamu terkena hit! -'+d+' HP';}stats();if(!hp1)finish(false);},750);}
-function defend(){if(!active)return;guard=true;$('#msg').textContent='Bersiap menahan serangan lawan...';enemy();}
+function hit(k){if(!active||hp2<=0)return;playerAnim=k==='special'?'special':k==='ultimate'?'special':'attack';playerAnimUntil=tick+520;let d=k==='ultimate'?35:k==='special'?20:10;if(k==='ultimate'&&en<100){$('#msg').textContent='Energi ultimate belum penuh!';return;}en=k==='ultimate'?0:Math.min(100,en+(k==='special'?18:10));hp2=Math.max(0,hp2-d);effect(650,300,k==='special'||k==='ultimate'?'blue':'red');effect(650,300,'gold',true);shake=8;$('#msg').textContent=(k==='ultimate'?'ULTIMATE HIT! ':k==='special'?'SPECIAL HIT! ':'Serangan kena! ')+d+' damage';stats();if(!hp2){finish(true);return;}enemy();}
+function enemy(){enemyAnim='attack';enemyAnimUntil=tick+450;setTimeout(()=>{if(!active||!hp1)return;if(guard){guard=false;effect(300,300,'blue');$('#msg').textContent='Defense berhasil menahan serangan!';}else{let d=8+Math.floor(Math.random()*8);hp1=Math.max(0,hp1-d);effect(300,300,'red');flash=.3;shake=6;$('#msg').textContent='Kamu terkena hit! -'+d+' HP';}stats();if(!hp1)finish(false);},750);}
+function defend(){if(!active)return;playerAnim='defend';playerAnimUntil=tick+420;guard=true;$('#msg').textContent='Bersiap menahan serangan lawan...';enemy();}
 function finish(win){active=false;$('#result').textContent=win?'KEMENANGAN!':'KALAH RONDE INI';$('#resultmsg').textContent=win?'Kamu berhasil mengalahkan rival!':'Coba lagi dan atur strategi seranganmu.';$('#modal').classList.add('show');}
 function closeResult(){$('#modal').classList.remove('show');page('home');}
-// Karakter memakai sprite sheet asli dari folder assets (5 frame, masing-masing 256x256).
-const fighterSprites={
-  indo:new Image(),
-  malay:new Image()
-};
-fighterSprites.indo.src='assets/characters/indonesia/indonesia_fighter_sheet.png';
-fighterSprites.malay.src='assets/characters/malaysia/malaysia_fighter_sheet.png';
-function char(c,x,y,s,pose,t,country){
-  const sprite=fighterSprites[country];
-  if(!sprite || !sprite.complete || !sprite.naturalWidth) return;
-  // Frame 0/1/4 = idle, frame 2 = pose serang, frame 3 = efek terkena hit.
-  let frame=pose==='attack'?2:pose==='hit'?3:(Math.floor(t/420)%3===0?0:Math.floor(t/420)%3===1?1:4);
-  const frameW=256, frameH=256, size=174*s;
-  c.save();
-  c.fillStyle='#0006';c.beginPath();c.ellipse(x,y+2,43*s,10*s,0,0,Math.PI*2);c.fill();
-  if(pose==='hit'){c.globalAlpha=.78+.22*Math.sin(t/35);}
-  c.imageSmoothingEnabled=false;
-  c.drawImage(sprite,frame*frameW,0,frameW,frameH,x-size/2,y-size,size,size);
-  c.restore();
+function char(c,x,y,s,team,pose,t){
+ const img=fighterSprites[team];
+ if(!img || !img.complete || !img.naturalWidth){c.fillStyle='#ffffff';c.font='16px system-ui';c.fillText('Loading...',x-35,y);return;}
+ let frame=0;
+ if(pose==='attack') frame=2;
+ else if(pose==='special') frame=3;
+ else if(pose==='hit'||pose==='defend') frame=4;
+ else frame=(Math.floor(t/420)%2===0)?0:1;
+ const cell=256, scale=0.66*s, w=cell*scale, h=cell*scale;
+ c.save();c.translate(x,y);c.fillStyle='#0006';c.beginPath();c.ellipse(0,3,42*s,10*s,0,0,Math.PI*2);c.fill();
+ if(team==='malay'){c.scale(-1,1);}
+ c.imageSmoothingEnabled=true;
+ c.drawImage(img,frame*cell,0,cell,cell,-w/2,-h+8*s,w,h);
+ c.restore();
 }
 function arena(c,t,isBattle){let w=960,h=540;c.clearRect(0,0,w,h);let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#23558b');g.addColorStop(.55,'#78b9e6');g.addColorStop(1,'#1b2942');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#d8edff';for(let i=0;i<7;i++){let x=i*155+25;c.beginPath();c.arc(x,120+i%2*22,27,0,7);c.arc(x+26,125+i%2*22,22,0,7);c.fill();}for(let i=0;i<15;i++){let x=i*68,b=65+(i*37%100);c.fillStyle=i%2?'#356b9f':'#477fb0';c.fillRect(x,270-b,47,b);c.fillStyle='#a9d9ff';for(let j=0;j<3;j++)c.fillRect(x+8+j*12,280-b,5,b-15);}c.fillStyle='#1e563f';c.fillRect(0,270,w,45);for(let i=0;i<22;i++){c.fillStyle=i%2?'#347b4d':'#236441';c.beginPath();c.arc(i*48,275+i%3*7,27,0,7);c.fill();}c.fillStyle='#586b86';c.beginPath();c.moveTo(0,325);c.lineTo(w,325);c.lineTo(w,h);c.lineTo(0,h);c.fill();c.strokeStyle='#8ea2bd';c.lineWidth=3;for(let i=0;i<9;i++){let y=335+i*i*2.7;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}for(let i=0;i<13;i++){let x=i*w/12;c.beginPath();c.moveTo(w/2+(x-w/2)*.25,325);c.lineTo(x,h);c.stroke();}c.fillStyle='#18253b';c.fillRect(0,310,w,15);c.fillStyle='#a9c4df';c.fillRect(0,310,w,4);
-c.save();if(shake>0)c.translate((Math.random()-.5)*shake,0);char(c,300,390,1.05,isBattle&&fx.some(f=>f.x<480)?'attack':'default',t,'indo');char(c,650,390,1.05,isBattle&&flash>0?'hit':'default',t,'malay');c.restore();
+c.save();if(shake>0)c.translate((Math.random()-.5)*shake,0);char(c,300,390,1.05,'indo',isBattle&&tick<playerAnimUntil?playerAnim:'idle',t);char(c,650,390,1.05,'malay',isBattle&&tick<enemyAnimUntil?(flash>0?'hit':enemyAnim):'idle',t);c.restore();
 if(isBattle){c.fillStyle='#111a30dd';c.fillRect(15,15,275,55);c.fillRect(670,15,275,55);c.fillStyle='#fff';c.font='bold 21px Arial';c.fillText('INDONESIA',28,39);c.fillText('MALAYSIA',690,39);c.fillStyle='#ff5368';c.fillRect(28,50,245*hp1/100,8);c.fillStyle='#429aff';c.fillRect(690,50,230*hp2/100,8);}else{c.fillStyle='white';c.font='bold 30px Arial';c.textAlign='center';c.fillText('INDONESIA  VS  MALAYSIA',480,65);c.font='14px Arial';c.fillText('2.5D SHOWDOWN ARENA',480,90);c.textAlign='left';}
 fx.forEach(f=>{let a=Math.max(0,1-f.t/32);c.globalAlpha=a;c.fillStyle=f.c==='red'?'#ff4355':f.c==='blue'?'#49a5ff':'#ffe16c';if(f.txt){c.font='bold 36px Arial';c.strokeStyle='#17172a';c.lineWidth=5;c.strokeText('HIT!',f.x-40,f.y-25);c.fillText('HIT!',f.x-40,f.y-25);}else{c.beginPath();for(let i=0;i<16;i++){let r=(i%2?18:42)+f.t*2,a0=i*Math.PI/8,xx=f.x+Math.cos(a0)*r,yy=f.y+Math.sin(a0)*r;i?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.closePath();c.fill();}c.globalAlpha=1;f.t++;});fx=fx.filter(f=>f.t<32);if(flash>0){c.fillStyle='rgba(255,255,255,'+flash+')';c.fillRect(0,0,w,h);flash-=.035;}if(shake>0)shake*=.82;}
 let p=$('#preview').getContext('2d'),b=$('#battle').getContext('2d');function loop(){tick+=16;arena(p,tick,false);if($('#fight').classList.contains('active'))arena(b,tick,true);requestAnimationFrame(loop)}loop();
