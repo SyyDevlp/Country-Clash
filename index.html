@@ -20,9 +20,28 @@ function enemy(){setTimeout(()=>{if(!active||!hp1)return;if(guard){guard=false;e
 function defend(){if(!active)return;guard=true;$('#msg').textContent='Bersiap menahan serangan lawan...';enemy();}
 function finish(win){active=false;$('#result').textContent=win?'KEMENANGAN!':'KALAH RONDE INI';$('#resultmsg').textContent=win?'Kamu berhasil mengalahkan rival!':'Coba lagi dan atur strategi seranganmu.';$('#modal').classList.add('show');}
 function closeResult(){$('#modal').classList.remove('show');page('home');}
-function char(c,x,y,s,pose,t){c.save();c.translate(x,y);c.scale(s,s);c.fillStyle='#0006';c.beginPath();c.ellipse(0,5,43,10,0,0,7);c.fill();if(pose==='hit')c.rotate(Math.sin(t/90)*.18);let red=pose==='red'||pose==='attack'||pose==='hit';let main=red?'#ed293b':'#1676dc',skin='#ffd0a0',hair=red?'#302027':'#151a32';c.strokeStyle='#171827';c.lineWidth=9;c.lineCap='round';c.beginPath();c.moveTo(-14,-43);c.lineTo(-24,-7);c.moveTo(14,-43);c.lineTo(24,-7);c.stroke();c.fillStyle=main;c.beginPath();c.roundRect(-30,-84,60,50,13);c.fill();c.strokeStyle=skin;c.lineWidth=13;c.beginPath();c.moveTo(-25,-70);c.lineTo(-43,-49);c.moveTo(25,-70);c.lineTo(pose==='attack'?62:-40,-60);c.stroke();c.fillStyle=skin;c.beginPath();c.arc(0,-105,29,0,7);c.fill();c.strokeStyle='#171827';c.lineWidth=4;c.stroke();c.fillStyle=hair;c.beginPath();c.moveTo(-28,-110);c.quadraticCurveTo(-38,-150,-3,-143);c.quadraticCurveTo(25,-150,31,-111);c.lineTo(9,-125);c.lineTo(-7,-117);c.closePath();c.fill();c.fillStyle=red?'#fff':'#ffd34e';c.fillRect(-27,-117,54,9);c.fillStyle='#20243a';c.beginPath();c.arc(-9,-103,4,0,7);c.arc(10,-103,4,0,7);c.fill();c.strokeStyle='#7b2732';c.lineWidth=2;c.beginPath();c.arc(0,-92,8,.2,2.8);c.stroke();if(pose==='hit'){c.fillStyle='#ffd34e';for(let i=0;i<3;i++){let a=t/100+i*2;c.beginPath();c.arc(Math.cos(a)*39,-145+Math.sin(a)*7,5,0,7);c.fill();}}if(pose==='attack'){c.strokeStyle='#fff2a0';c.lineWidth=10;c.beginPath();c.arc(40,-55,48,-.8,.8);c.stroke();}c.restore();}
+// Karakter memakai sprite sheet asli dari folder assets (5 frame, masing-masing 256x256).
+const fighterSprites={
+  indo:new Image(),
+  malay:new Image()
+};
+fighterSprites.indo.src='assets/characters/indonesia/indonesia_fighter_sheet.png';
+fighterSprites.malay.src='assets/characters/malaysia/malaysia_fighter_sheet.png';
+function char(c,x,y,s,pose,t,country){
+  const sprite=fighterSprites[country];
+  if(!sprite || !sprite.complete || !sprite.naturalWidth) return;
+  // Frame 0/1/4 = idle, frame 2 = pose serang, frame 3 = efek terkena hit.
+  let frame=pose==='attack'?2:pose==='hit'?3:(Math.floor(t/420)%3===0?0:Math.floor(t/420)%3===1?1:4);
+  const frameW=256, frameH=256, size=174*s;
+  c.save();
+  c.fillStyle='#0006';c.beginPath();c.ellipse(x,y+2,43*s,10*s,0,0,Math.PI*2);c.fill();
+  if(pose==='hit'){c.globalAlpha=.78+.22*Math.sin(t/35);}
+  c.imageSmoothingEnabled=false;
+  c.drawImage(sprite,frame*frameW,0,frameW,frameH,x-size/2,y-size,size,size);
+  c.restore();
+}
 function arena(c,t,isBattle){let w=960,h=540;c.clearRect(0,0,w,h);let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#23558b');g.addColorStop(.55,'#78b9e6');g.addColorStop(1,'#1b2942');c.fillStyle=g;c.fillRect(0,0,w,h);c.fillStyle='#d8edff';for(let i=0;i<7;i++){let x=i*155+25;c.beginPath();c.arc(x,120+i%2*22,27,0,7);c.arc(x+26,125+i%2*22,22,0,7);c.fill();}for(let i=0;i<15;i++){let x=i*68,b=65+(i*37%100);c.fillStyle=i%2?'#356b9f':'#477fb0';c.fillRect(x,270-b,47,b);c.fillStyle='#a9d9ff';for(let j=0;j<3;j++)c.fillRect(x+8+j*12,280-b,5,b-15);}c.fillStyle='#1e563f';c.fillRect(0,270,w,45);for(let i=0;i<22;i++){c.fillStyle=i%2?'#347b4d':'#236441';c.beginPath();c.arc(i*48,275+i%3*7,27,0,7);c.fill();}c.fillStyle='#586b86';c.beginPath();c.moveTo(0,325);c.lineTo(w,325);c.lineTo(w,h);c.lineTo(0,h);c.fill();c.strokeStyle='#8ea2bd';c.lineWidth=3;for(let i=0;i<9;i++){let y=335+i*i*2.7;c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}for(let i=0;i<13;i++){let x=i*w/12;c.beginPath();c.moveTo(w/2+(x-w/2)*.25,325);c.lineTo(x,h);c.stroke();}c.fillStyle='#18253b';c.fillRect(0,310,w,15);c.fillStyle='#a9c4df';c.fillRect(0,310,w,4);
-c.save();if(shake>0)c.translate((Math.random()-.5)*shake,0);char(c,300,390,1.05,'red',isBattle?'default':'attack',t);char(c,650,390,1.05,'blue',isBattle&&flash>0?'hit':'default',t);c.restore();
+c.save();if(shake>0)c.translate((Math.random()-.5)*shake,0);char(c,300,390,1.05,isBattle&&fx.some(f=>f.x<480)?'attack':'default',t,'indo');char(c,650,390,1.05,isBattle&&flash>0?'hit':'default',t,'malay');c.restore();
 if(isBattle){c.fillStyle='#111a30dd';c.fillRect(15,15,275,55);c.fillRect(670,15,275,55);c.fillStyle='#fff';c.font='bold 21px Arial';c.fillText('INDONESIA',28,39);c.fillText('MALAYSIA',690,39);c.fillStyle='#ff5368';c.fillRect(28,50,245*hp1/100,8);c.fillStyle='#429aff';c.fillRect(690,50,230*hp2/100,8);}else{c.fillStyle='white';c.font='bold 30px Arial';c.textAlign='center';c.fillText('INDONESIA  VS  MALAYSIA',480,65);c.font='14px Arial';c.fillText('2.5D SHOWDOWN ARENA',480,90);c.textAlign='left';}
 fx.forEach(f=>{let a=Math.max(0,1-f.t/32);c.globalAlpha=a;c.fillStyle=f.c==='red'?'#ff4355':f.c==='blue'?'#49a5ff':'#ffe16c';if(f.txt){c.font='bold 36px Arial';c.strokeStyle='#17172a';c.lineWidth=5;c.strokeText('HIT!',f.x-40,f.y-25);c.fillText('HIT!',f.x-40,f.y-25);}else{c.beginPath();for(let i=0;i<16;i++){let r=(i%2?18:42)+f.t*2,a0=i*Math.PI/8,xx=f.x+Math.cos(a0)*r,yy=f.y+Math.sin(a0)*r;i?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.closePath();c.fill();}c.globalAlpha=1;f.t++;});fx=fx.filter(f=>f.t<32);if(flash>0){c.fillStyle='rgba(255,255,255,'+flash+')';c.fillRect(0,0,w,h);flash-=.035;}if(shake>0)shake*=.82;}
 let p=$('#preview').getContext('2d'),b=$('#battle').getContext('2d');function loop(){tick+=16;arena(p,tick,false);if($('#fight').classList.contains('active'))arena(b,tick,true);requestAnimationFrame(loop)}loop();
